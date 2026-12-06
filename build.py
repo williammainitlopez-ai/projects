@@ -39,6 +39,53 @@ def initials(name: str) -> str:
     return "".join(w[0] for w in words[:2]).upper()
 
 
+HERO_CHART = """<div class="hero-chart" aria-hidden="true">
+          <svg viewBox="0 0 200 120" width="200" height="120" focusable="false">
+            <defs>
+              <linearGradient id="barg" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0" stop-color="#2b7bff"/><stop offset="1" stop-color="#22d3ee"/>
+              </linearGradient>
+              <linearGradient id="lineg" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#ffb020"/><stop offset="1" stop-color="#ff7a00"/>
+              </linearGradient>
+            </defs>
+            <g class="grid-lines" stroke="rgba(255,255,255,.08)" stroke-width="1">
+              <line x1="10" y1="30" x2="190" y2="30"/><line x1="10" y1="60" x2="190" y2="60"/>
+              <line x1="10" y1="90" x2="190" y2="90"/>
+            </g>
+            <g class="bars" fill="url(#barg)">
+              <rect x="22" y="84" width="18" height="26" rx="3"/>
+              <rect x="52" y="72" width="18" height="38" rx="3"/>
+              <rect x="82" y="64" width="18" height="46" rx="3"/>
+              <rect x="112" y="48" width="18" height="62" rx="3"/>
+              <rect x="142" y="34" width="18" height="76" rx="3"/>
+            </g>
+            <path class="trend" d="M14 96 C 50 88, 70 78, 95 66 S 150 40, 180 18" fill="none"
+                  stroke="url(#lineg)" stroke-width="4" stroke-linecap="round"/>
+            <path class="arrow" d="M170 14 L184 15 L179 28" fill="none" stroke="#ff7a00" stroke-width="4"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+            <circle class="pulse-dot" cx="180" cy="18" r="5" fill="#ffd166"/>
+          </svg>
+        </div>"""
+
+
+def split_chars(text: str) -> str:
+    """Wrap each letter for the GSAP intro. Screen readers use the h1's aria-label."""
+    words = []
+    for w in text.split(" "):
+        chars = "".join(f'<span class="ch">{e(ch)}</span>' for ch in w)
+        words.append(f'<span class="word" aria-hidden="true">{chars}</span>')
+    return " ".join(words)
+
+
+def counter(value: str) -> str:
+    """'340+' -> a number that counts up visually; screen readers get the final value."""
+    num = "".join(ch for ch in value if ch.isdigit())
+    suffix = value[len(num):]
+    return (f'<strong><span class="sr-only">{e(value)}</span>'
+            f'<span class="count" aria-hidden="true" data-to="{num}" data-suffix="{e(suffix)}">{e(value)}</span></strong>')
+
+
 def work_card(site: dict, kind: str, i: int = 0) -> str:
     url = site["url"]
     shot = f"https://s0.wp.com/mshots/v1/{quote(url, safe='')}?w=800&h=500"
@@ -59,11 +106,17 @@ def work_card(site: dict, kind: str, i: int = 0) -> str:
       </article>"""
 
 
+_SECTION_NO = [0]
+
+
 def section(id_: str, title: str, inner: str, lead: str = "") -> str:
+    _SECTION_NO[0] += 1
+    kicker = f'<p class="kicker reveal" aria-hidden="true">{_SECTION_NO[0]:02d} /</p>'
     lead_html = f'<p class="lead reveal">{e(lead)}</p>' if lead else ""
     return f"""
   <section id="{id_}" aria-labelledby="{id_}-h">
     <div class="wrap">
+      {kicker}
       <h2 id="{id_}-h" class="reveal">{e(title)}</h2>
       {lead_html}
       {inner}
@@ -72,6 +125,7 @@ def section(id_: str, title: str, inner: str, lead: str = "") -> str:
 
 
 def render() -> str:
+    _SECTION_NO[0] = 0
     s = c.SITE
     offer = "".join(
         f'<div class="card offer reveal" style="--i:{i}"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for i, (t, d) in enumerate(c.OFFER)
@@ -134,9 +188,16 @@ def render() -> str:
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 <script>
+  document.documentElement.classList.add("js");
   // Turn on animations only when the visitor hasn't asked for reduced motion.
   if (window.matchMedia && !matchMedia("(prefers-reduced-motion: reduce)").matches
-      && "IntersectionObserver" in window) document.documentElement.classList.add("anim");
+      && "IntersectionObserver" in window) {{
+    document.documentElement.classList.add("anim");
+    // Safety net: if the animation library fails to load, show everything.
+    window.addEventListener("load", function () {{
+      if (!window.gsap) document.documentElement.classList.remove("anim");
+    }});
+  }}
 </script>
 </head>
 <body>
@@ -144,21 +205,27 @@ def render() -> str:
 <header class="nav">
   <div class="wrap nav-inner">
     <a class="logo" href="#main"><img src="logo-mark.png" width="94" height="48" alt="William Lopez logo"><span class="sr-only">, back to top</span></a>
-    <nav aria-label="Main">
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu">
+      <span class="menu-icon" aria-hidden="true"><span></span><span></span></span>
+      <span class="menu-label">Menu</span>
+    </button>
+    <nav id="site-menu" aria-label="Main">
+      <a href="#about">About</a>
       <a href="#web-works">Web works</a>
       <a href="#seo-works">SEO works</a>
       <a href="#experience">Experience</a>
-      <a href="#contact">Contact</a>
+      <a class="nav-cta" href="#contact">Contact</a>
     </nav>
   </div>
 </header>
 
 <main id="main" tabindex="-1">
   <section class="hero" aria-labelledby="hero-h">
+    <div class="hero-glow" aria-hidden="true"></div>
     <div class="wrap hero-grid">
       <div class="hero-text">
-      <p class="eyebrow">{e(s['years'])} years · {e(s['location'])}</p>
-      <h1 id="hero-h">{e(s['name'])}</h1>
+      <p class="status"><span class="dot" aria-hidden="true"></span>Available to join immediately · {e(s['location'])}</p>
+      <h1 id="hero-h" aria-label="{e(s['name'])}">{split_chars(s['name'])}</h1>
       <p class="role">{e(s['title'])}</p>
       <p class="tagline">{e(s['tagline'])}</p>
       <div class="actions">
@@ -167,10 +234,10 @@ def render() -> str:
         {cv_link}
       </div>
       <ul class="facts">
-        <li><strong>{total}</strong> projects delivered</li>
-        <li><strong>{web_n}</strong> web development projects</li>
-        <li><strong>{seo_n}</strong> SEO projects</li>
-        <li><strong>{e(s['years'])}</strong> years experience</li>
+        <li>{counter(total)} projects delivered</li>
+        <li>{counter(web_n)} web development projects</li>
+        <li>{counter(seo_n)} SEO projects</li>
+        <li>{counter(s['years'])} years experience</li>
       </ul>
       </div>
       <div class="hero-photo">
@@ -179,6 +246,7 @@ def render() -> str:
           <img src="william-lopez.jpg" width="640" height="640" fetchpriority="high"
                alt="William Lopez smiling with arms crossed, in a green shirt, in an IT office with server racks and monitors">
         </picture>
+        {HERO_CHART}
       </div>
     </div>
   </section>
@@ -207,27 +275,11 @@ def render() -> str:
   <img class="footer-logo" src="logo-full.png" width="220" height="156" alt="William Lopez logo: Web, SEO, IT" loading="lazy">
   <p>© {date.today().year} {e(s['name'])} · Built with Python</p>
 </div></footer>
-<script>
-  (function () {{
-    var items = document.querySelectorAll(".reveal");
-    if (!document.documentElement.classList.contains("anim")) return;
-    var io = new IntersectionObserver(function (entries) {{
-      entries.forEach(function (en) {{
-        if (en.isIntersecting) {{ en.target.classList.add("in"); io.unobserve(en.target); }}
-      }});
-    }}, {{ rootMargin: "0px 0px -8% 0px", threshold: 0.08 }});
-    items.forEach(function (el) {{ io.observe(el); }});
-    // Anything reached by keyboard shows at once.
-    document.addEventListener("focusin", function (ev) {{
-      var el = ev.target.closest && ev.target.closest(".reveal");
-      if (el) el.classList.add("in");
-    }});
-    // Never leave content hidden when printing.
-    window.addEventListener("beforeprint", function () {{
-      items.forEach(function (el) {{ el.classList.add("in"); }});
-    }});
-  }})();
-</script>
+<div class="progress" aria-hidden="true"></div>
+<script src="gsap.min.js" defer></script>
+<script src="ScrollTrigger.min.js" defer></script>
+<script src="motion.js" defer></script>
+<script src="ui.js" defer></script>
 </body>
 </html>
 """
@@ -237,6 +289,8 @@ def build() -> None:
     OUT.mkdir(exist_ok=True)
     (OUT / "index.html").write_text(render(), encoding="utf-8")
     shutil.copyfile(ROOT / "style.css", OUT / "style.css")
+    shutil.copyfile(ROOT / "motion.js", OUT / "motion.js")
+    shutil.copyfile(ROOT / "ui.js", OUT / "ui.js")
     (OUT / ".nojekyll").write_text("")
     for f in ASSETS.glob("*") if ASSETS.exists() else []:
         shutil.copyfile(f, OUT / f.name)
