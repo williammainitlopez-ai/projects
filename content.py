@@ -51,6 +51,9 @@ SKILLS = {
     ],
 }
 
+# Projects delivered (folder counts from William's project archives + 50 older projects each).
+PROJECTS_DELIVERED = {"web": 59 + 50, "seo": 114 + 50}
+
 # Shown at the top of both work sections.
 NDA_NOTE = (
     "Most of my web development and SEO projects are covered by non-disclosure agreements (NDAs), "

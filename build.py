@@ -101,6 +101,14 @@ def render() -> str:
     )
     nda_web = nda_tpl.replace("{kind}", "web development")
     nda_seo = nda_tpl.replace("{kind}", "SEO")
+    web_n = c.PROJECTS_DELIVERED["web"]
+    seo_n = c.PROJECTS_DELIVERED["seo"]
+    total = web_n + seo_n
+
+    def plus(n: int) -> str:  # 273 -> "270+"
+        return f"{n // 10 * 10}+"
+
+    total, web_n, seo_n = plus(total), plus(web_n), plus(seo_n)
     edu = "".join(f"<li>{e(x)}</li>" for x in c.EDUCATION)
     phone = (
         f'<a href="tel:{e(s["phone"].replace(" ", ""))}">{e(s["phone"])}</a>' if s["phone"] else ""
@@ -155,8 +163,9 @@ def render() -> str:
         {cv_link}
       </div>
       <ul class="facts">
-        <li><strong>{e(str(len(c.WEB_WORKS)))}</strong> featured builds</li>
-        <li><strong>{e(str(len(c.SEO_WORKS)))}</strong> SEO clients</li>
+        <li><strong>{total}</strong> projects delivered</li>
+        <li><strong>{web_n}</strong> web development projects</li>
+        <li><strong>{seo_n}</strong> SEO projects</li>
         <li><strong>{e(s['years'])}</strong> years experience</li>
       </ul>
     </div>
