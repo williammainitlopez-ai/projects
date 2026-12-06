@@ -39,11 +39,11 @@ def initials(name: str) -> str:
     return "".join(w[0] for w in words[:2]).upper()
 
 
-def work_card(site: dict, kind: str) -> str:
+def work_card(site: dict, kind: str, i: int = 0) -> str:
     url = site["url"]
     shot = f"https://s0.wp.com/mshots/v1/{quote(url, safe='')}?w=800&h=500"
     return f"""
-      <article class="card work">
+      <article class="card work reveal" style="--i:{i}">
         <div class="thumb" aria-hidden="true">
           <span class="initials">{e(initials(site['name']))}</span>
           <img src="{e(shot)}" alt="" loading="lazy" width="800" height="500"
@@ -60,11 +60,11 @@ def work_card(site: dict, kind: str) -> str:
 
 
 def section(id_: str, title: str, inner: str, lead: str = "") -> str:
-    lead_html = f'<p class="lead">{e(lead)}</p>' if lead else ""
+    lead_html = f'<p class="lead reveal">{e(lead)}</p>' if lead else ""
     return f"""
   <section id="{id_}" aria-labelledby="{id_}-h">
     <div class="wrap">
-      <h2 id="{id_}-h">{e(title)}</h2>
+      <h2 id="{id_}-h" class="reveal">{e(title)}</h2>
       {lead_html}
       {inner}
     </div>
@@ -74,25 +74,33 @@ def section(id_: str, title: str, inner: str, lead: str = "") -> str:
 def render() -> str:
     s = c.SITE
     offer = "".join(
-        f'<div class="card offer"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for t, d in c.OFFER
+        f'<div class="card offer reveal" style="--i:{i}"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for i, (t, d) in enumerate(c.OFFER)
     )
     skills = "".join(
-        f'<div class="skill-group"><h3>{e(g)}</h3><ul class="chips">'
+        f'<div class="skill-group reveal"><h3>{e(g)}</h3><ul class="chips">'
         + "".join(f"<li>{e(x)}</li>" for x in items)
         + "</ul></div>"
         for g, items in c.SKILLS.items()
     )
-    web = "".join(work_card(x, "web") for x in c.WEB_WORKS)
-    seo = "".join(work_card(x, "seo") for x in c.SEO_WORKS)
+    web = "".join(work_card(x, "web", i % 3) for i, x in enumerate(c.WEB_WORKS))
+    seo = "".join(work_card(x, "seo", i % 3) for i, x in enumerate(c.SEO_WORKS))
     projects = "".join(
-        f'<div class="card project"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for t, d in c.PROJECTS
+        f'<div class="card project reveal" style="--i:{i % 2}"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for i, (t, d) in enumerate(c.PROJECTS)
     )
     jobs = "".join(
-        f"""<li class="job"><div class="job-head"><h3>{e(j['role'])}
+        f"""<li class="job reveal"><div class="job-head"><h3>{e(j['role'])}
         <span>at {e(j['org'])}</span></h3><span class="when">{e(j['when'])} · {e(j['where'])}</span></div>
         <ul>{''.join(f'<li>{e(p)}</li>' for p in j['points'])}</ul></li>"""
         for j in c.EXPERIENCE
     )
+    nda_tpl = (
+        '<aside class="nda reveal" aria-label="About confidential {kind} work">'
+        '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" '
+        'd="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V11a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5Zm-3 8V6a3 3 0 0 1 6 0v3H9Zm3 4a2 2 0 0 1 1 3.73V19h-2v-2.27A2 2 0 0 1 12 13Z"/></svg>'
+        f'<p>{e(c.NDA_NOTE)}</p></aside>'
+    )
+    nda_web = nda_tpl.replace("{kind}", "web development")
+    nda_seo = nda_tpl.replace("{kind}", "SEO")
     edu = "".join(f"<li>{e(x)}</li>" for x in c.EDUCATION)
     phone = (
         f'<a href="tel:{e(s["phone"].replace(" ", ""))}">{e(s["phone"])}</a>' if s["phone"] else ""
@@ -114,6 +122,11 @@ def render() -> str:
 <meta property="og:description" content="{e(s['tagline'])}">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="style.css">
+<script>
+  // Turn on animations only when the visitor hasn't asked for reduced motion.
+  if (window.matchMedia && !matchMedia("(prefers-reduced-motion: reduce)").matches
+      && "IntersectionObserver" in window) document.documentElement.classList.add("anim");
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -149,9 +162,9 @@ def render() -> str:
     </div>
   </section>
 {section("about", "What I bring", f'<div class="grid four">{offer}</div>', c.SUMMARY)}
-{section("web-works", "Web development works", f'<div class="grid three">{web}</div>',
+{section("web-works", "Web development works", f'{nda_web}<div class="grid three">{web}</div>',
          "WordPress, Shopify and Webflow builds: themes, stores, memberships and integrations.")}
-{section("seo-works", "SEO works", f'<div class="grid three">{seo}</div>',
+{section("seo-works", "SEO works", f'{nda_seo}<div class="grid three">{seo}</div>',
          "Technical audits, on-page optimization, site architecture and GA4 / Tag Manager tracking.")}
 {section("projects", "Selected projects", f'<div class="grid two">{projects}</div>')}
 {section("skills", "Skills", f'<div class="grid three">{skills}</div>')}
@@ -170,6 +183,27 @@ def render() -> str:
   </section>
 </main>
 <footer><div class="wrap">© {date.today().year} {e(s['name'])} · Built with Python</div></footer>
+<script>
+  (function () {{
+    var items = document.querySelectorAll(".reveal");
+    if (!document.documentElement.classList.contains("anim")) return;
+    var io = new IntersectionObserver(function (entries) {{
+      entries.forEach(function (en) {{
+        if (en.isIntersecting) {{ en.target.classList.add("in"); io.unobserve(en.target); }}
+      }});
+    }}, {{ rootMargin: "0px 0px -8% 0px", threshold: 0.08 }});
+    items.forEach(function (el) {{ io.observe(el); }});
+    // Anything reached by keyboard shows at once.
+    document.addEventListener("focusin", function (ev) {{
+      var el = ev.target.closest && ev.target.closest(".reveal");
+      if (el) el.classList.add("in");
+    }});
+    // Never leave content hidden when printing.
+    window.addEventListener("beforeprint", function () {{
+      items.forEach(function (el) {{ el.classList.add("in"); }});
+    }});
+  }})();
+</script>
 </body>
 </html>
 """

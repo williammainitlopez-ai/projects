@@ -51,6 +51,13 @@ SKILLS = {
     ],
 }
 
+# Shown at the top of both work sections.
+NDA_NOTE = (
+    "Most of my web development and SEO projects are covered by non-disclosure agreements (NDAs), "
+    "so the sites below are a selection of work I'm able to share publicly. "
+    "Happy to walk you through more examples, within those agreements, on a call."
+)
+
 # Showcase sites. "name" and "blurb" are display text; edit freely.
 WEB_WORKS = [
     {"url": "http://broco-rankin.com/", "name": "Broco-Rankin", "blurb": "Corporate website"},
