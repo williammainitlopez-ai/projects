@@ -129,6 +129,7 @@ def render() -> str:
 <meta property="og:title" content="{e(s['name'])} | {e(s['title'])}">
 <meta property="og:description" content="{e(s['tagline'])}">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://williammainitlopez-ai.github.io/projects/william-lopez.jpg">
 <link rel="stylesheet" href="style.css">
 <script>
   // Turn on animations only when the visitor hasn't asked for reduced motion.
@@ -152,7 +153,8 @@ def render() -> str:
 
 <main id="main" tabindex="-1">
   <section class="hero" aria-labelledby="hero-h">
-    <div class="wrap">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
       <p class="eyebrow">{e(s['years'])} years · {e(s['location'])}</p>
       <h1 id="hero-h">{e(s['name'])}</h1>
       <p class="role">{e(s['title'])}</p>
@@ -168,6 +170,14 @@ def render() -> str:
         <li><strong>{seo_n}</strong> SEO projects</li>
         <li><strong>{e(s['years'])}</strong> years experience</li>
       </ul>
+      </div>
+      <div class="hero-photo">
+        <picture>
+          <source srcset="william-lopez.webp" type="image/webp">
+          <img src="william-lopez.jpg" width="640" height="640" fetchpriority="high"
+               alt="William Lopez smiling with arms crossed, in a green shirt, in an IT office with server racks and monitors">
+        </picture>
+      </div>
     </div>
   </section>
 {section("about", "What I bring", f'<div class="grid four">{offer}</div>', c.SUMMARY)}
