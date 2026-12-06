@@ -21,7 +21,7 @@
   function killAll() {
     ScrollTrigger.getAll().forEach(function (t) { t.kill(); });
     gsap.globalTimeline.clear();
-    gsap.set(".reveal, .hero-text > *, .hero-photo, .ch, .count, .work, .hero-chart, .hero-chart *", { clearProps: "all" });
+    gsap.set(".reveal, .hero-text > *, .hero-photo, .ch, .count, .work, .hero-bg *", { clearProps: "all" });
     root.classList.remove("anim");
   }
   if (rm.addEventListener) rm.addEventListener("change", function (e) { if (e.matches) killAll(); });
@@ -39,25 +39,8 @@
       { opacity: 0, scale: .88, rotate: -4, y: 30 },
       { opacity: 1, scale: 1, rotate: 0, y: 0, duration: 1.1, ease: "elastic.out(1, 0.75)" }, .35)
     .fromTo(".hero .facts", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .6 }, "-=.7")
-    .add(countUp, "-=.5")
-    .add(drawChart(), "-=1.1");
+    .add(countUp, "-=.5");
 
-  /* Growth chart: bars rise, the trend line draws, the arrow and dot pop in. Plays once;
-     hovering the chart replays it. */
-  function drawChart() {
-    var t = gsap.timeline();
-    var chart = document.querySelector(".hero-chart");
-    if (!chart) return t;
-    var trend = chart.querySelector(".trend");
-    var len = trend.getTotalLength();
-    t.fromTo(chart, { opacity: 0, y: 30, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: "back.out(1.6)" })
-     .fromTo(chart.querySelectorAll(".bars rect"), { scaleY: 0 }, { scaleY: 1, duration: .7, ease: "power3.out", stagger: .09 }, "-=.2")
-     .fromTo(trend, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 1.1, ease: "power2.inOut" }, "-=.6")
-     .fromTo(chart.querySelector(".arrow"), { opacity: 0, x: -8, y: 8 }, { opacity: 1, x: 0, y: 0, duration: .4, ease: "back.out(3)" }, "-=.2")
-     .fromTo(chart.querySelector(".pulse-dot"), { scale: 0 }, { scale: 1, duration: .5, ease: "elastic.out(1, .4)" }, "-=.3");
-    if (finePointer) chart.addEventListener("pointerenter", function () { if (!t.isActive()) t.restart(true); });
-    return t;
-  }
 
   /* Count the stats up from zero. Screen readers already have the final value. */
   function countUp() {
@@ -70,6 +53,60 @@
         onUpdate: function () { el.textContent = Math.round(obj.v) + suffix; }
       });
     });
+  }
+
+  /* ---------- Hero background growth chart (loops) ----------
+     WCAG 2.2.2: it runs longer than 5 seconds, so a visible Pause/Play button controls it.
+     It also pauses by itself when the hero is off-screen or the tab is hidden. */
+  var bg = document.querySelector(".hero-bg");
+  var toggle = document.querySelector(".bg-toggle");
+  if (bg) {
+    var bars = bg.querySelectorAll(".hb-bars rect");
+    var line = bg.querySelector(".hb-line");
+    var arrow = bg.querySelector(".hb-arrow");
+    var dot = bg.querySelector(".hb-dot");
+    var len = line.getTotalLength();
+    var prog = { p: 0 };
+    function placeDot() {
+      var pt = line.getPointAtLength(prog.p * len);
+      dot.setAttribute("cx", pt.x); dot.setAttribute("cy", pt.y);
+    }
+    var loop = gsap.timeline({ repeat: -1, repeatDelay: .6, paused: true, defaults: { ease: "power2.inOut" } });
+    loop
+      .set(line, { strokeDasharray: len, strokeDashoffset: len })
+      .set([arrow, dot], { opacity: 0 })
+      .set(prog, { p: 0, onComplete: placeDot })
+      .fromTo(bars, { scaleY: .08 }, { scaleY: 1, duration: 1.4, ease: "power3.out", stagger: .07 })
+      .to(line, { strokeDashoffset: 0, duration: 2.4 }, "-=1.2")
+      .to(dot, { opacity: 1, duration: .2 }, "<")
+      .to(prog, { p: 1, duration: 2.4, onUpdate: placeDot }, "<")
+      .to(arrow, { opacity: 1, duration: .3, ease: "back.out(3)" }, "-=.2")
+      .to({}, { duration: 2 })
+      .to(bars, { scaleY: .08, duration: .9, ease: "power2.in", stagger: { each: .04, from: "end" } })
+      .to([line, arrow, dot], { opacity: 0, duration: .6 }, "<")
+      .set(line, { opacity: 1 });
+
+    var userPaused = false, onScreen = true;
+    function sync() {
+      var run = !userPaused && onScreen && !document.hidden;
+      if (run) loop.play(); else loop.pause();
+    }
+    ScrollTrigger.create({
+      trigger: ".hero", start: "top bottom", end: "bottom top",
+      onToggle: function (self) { onScreen = self.isActive; sync(); }
+    });
+    document.addEventListener("visibilitychange", sync);
+    if (toggle) {
+      var text = toggle.querySelector(".bg-toggle-text");
+      toggle.addEventListener("click", function () {
+        userPaused = !userPaused;
+        toggle.classList.toggle("is-paused", userPaused);
+        toggle.setAttribute("aria-label", (userPaused ? "Play" : "Pause") + " background animation");
+        if (text) text.textContent = userPaused ? "Play" : "Pause";
+        sync();
+      });
+    }
+    gsap.delayedCall(.8, sync);
   }
 
   /* Hero photo drifts slower than the page as you scroll (parallax). */

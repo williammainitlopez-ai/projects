@@ -145,7 +145,7 @@ section h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 
 
 @media (prefers-reduced-motion: no-preference) {
   /* Hidden start states, only while GSAP is running (html.anim). Without JS, everything shows. */
-  .anim .reveal, .anim .hero-text > *:not(h1), .anim .hero-photo, .anim .hero h1 .ch, .anim .hero-chart { opacity: 0; }
+  .anim .reveal, .anim .hero-text > *:not(h1), .anim .hero-photo, .anim .hero h1 .ch { opacity: 0; }
   .anim section h2 { --line: 0; }
   .anim .timeline { --draw: 0; }
   .anim .progress { display: block; }
@@ -192,17 +192,6 @@ section h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 
 footer p { margin: 0; }
 @media (max-width: 640px) { .logo img { height: 40px; } }
 
-/* Decorative growth chart floating over the hero photo */
-.hero-chart { position: absolute; z-index: 2; left: -48px; bottom: -36px; width: 210px; padding: 12px 12px 8px;
-  background: rgba(18, 26, 51, .82); border: 1px solid rgba(255,255,255,.12); border-radius: 16px;
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 18px 40px rgba(0,0,0,.45); }
-.hero-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-.hero-chart .bars rect { transform-box: fill-box; transform-origin: bottom; }
-.hero-chart .pulse-dot { transform-box: fill-box; transform-origin: center; }
-@media (max-width: 860px) {
-  .hero-chart { width: 130px; left: auto; right: -70px; bottom: -20px; padding: 8px 8px 4px; border-radius: 12px; }
-}
-@media (max-width: 400px) { .hero-chart { right: -40px; width: 112px; } }
 
 /* ---------- Polish ---------- */
 :root { --mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace; }
@@ -252,3 +241,25 @@ section h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); letter-spacing: -.02em; }
 .nav nav a { position: relative; }
 .nav nav a::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 4px; height: 2px;
   background: var(--accent); transform: scaleX(0); }
+
+/* Growth chart running in the hero background (decorative) */
+/* Contrast budget: where text sits, the chart's effective opacity stays <= .12 so all hero text keeps >= 4.5:1. */
+.hero-bg { position: absolute; inset: 0; z-index: -2; pointer-events: none; opacity: .42;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.12) 0%, rgba(0,0,0,.25) 56%, #000 72%);
+          mask-image: linear-gradient(90deg, rgba(0,0,0,.12) 0%, rgba(0,0,0,.25) 56%, #000 72%); }
+.hero-bg svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+.hero-bg .hb-bars rect { transform-box: fill-box; transform-origin: bottom; }
+.hero-bg .hb-dot { filter: drop-shadow(0 0 10px #ffd166); }
+.bg-toggle { display: none; }
+.anim .bg-toggle { position: absolute; z-index: 3; right: 20px; bottom: 20px; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: rgba(11,16,32,.75); color: var(--text); font: inherit; font-size: .85rem; cursor: pointer; }
+.anim .bg-toggle:hover { border-color: var(--accent); }
+.bg-toggle .i-play, .bg-toggle.is-paused .i-pause { display: none; }
+.bg-toggle.is-paused .i-play { display: block; }
+@media (max-width: 860px) {
+  .hero-bg { opacity: .42; -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 26%, rgba(0,0,0,.25) 38%, rgba(0,0,0,.2) 100%);
+             mask-image: linear-gradient(180deg, #000 0%, #000 26%, rgba(0,0,0,.25) 38%, rgba(0,0,0,.2) 100%); }
+  .hero-bg svg { height: 45%; top: 0; bottom: auto; }
+  .anim .bg-toggle { right: 16px; bottom: 16px; }
+}

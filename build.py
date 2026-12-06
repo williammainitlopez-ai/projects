@@ -39,34 +39,43 @@ def initials(name: str) -> str:
     return "".join(w[0] for w in words[:2]).upper()
 
 
-HERO_CHART = """<div class="hero-chart" aria-hidden="true">
-          <svg viewBox="0 0 200 120" width="200" height="120" focusable="false">
-            <defs>
-              <linearGradient id="barg" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0" stop-color="#2b7bff"/><stop offset="1" stop-color="#22d3ee"/>
-              </linearGradient>
-              <linearGradient id="lineg" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#ffb020"/><stop offset="1" stop-color="#ff7a00"/>
-              </linearGradient>
-            </defs>
-            <g class="grid-lines" stroke="rgba(255,255,255,.08)" stroke-width="1">
-              <line x1="10" y1="30" x2="190" y2="30"/><line x1="10" y1="60" x2="190" y2="60"/>
-              <line x1="10" y1="90" x2="190" y2="90"/>
-            </g>
-            <g class="bars" fill="url(#barg)">
-              <rect x="22" y="84" width="18" height="26" rx="3"/>
-              <rect x="52" y="72" width="18" height="38" rx="3"/>
-              <rect x="82" y="64" width="18" height="46" rx="3"/>
-              <rect x="112" y="48" width="18" height="62" rx="3"/>
-              <rect x="142" y="34" width="18" height="76" rx="3"/>
-            </g>
-            <path class="trend" d="M14 96 C 50 88, 70 78, 95 66 S 150 40, 180 18" fill="none"
-                  stroke="url(#lineg)" stroke-width="4" stroke-linecap="round"/>
-            <path class="arrow" d="M170 14 L184 15 L179 28" fill="none" stroke="#ff7a00" stroke-width="4"
-                  stroke-linecap="round" stroke-linejoin="round"/>
-            <circle class="pulse-dot" cx="180" cy="18" r="5" fill="#ffd166"/>
-          </svg>
-        </div>"""
+def hero_bg() -> str:
+    """Decorative growth chart drawn behind the hero (aria-hidden). Animated by motion.js."""
+    w, h, n = 1200, 600, 16
+    gap = w / n
+    bw = gap * 0.46
+    heights = [0.16, 0.22, 0.2, 0.3, 0.28, 0.36, 0.42, 0.4, 0.5, 0.56, 0.54, 0.64, 0.7, 0.76, 0.84, 0.92]
+    bars, pts = [], []
+    for i, f in enumerate(heights):
+        x = gap * i + (gap - bw) / 2
+        bh = f * h * 0.78
+        y = h - bh
+        bars.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="6"/>')
+        pts.append((x + bw / 2, y - 26))
+    d = f"M{pts[0][0]:.1f} {pts[0][1]:.1f}"
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        mx = (x0 + x1) / 2
+        d += f" C{mx:.1f} {y0:.1f}, {mx:.1f} {y1:.1f}, {x1:.1f} {y1:.1f}"
+    grid = "".join(f'<line x1="0" y1="{y}" x2="{w}" y2="{y}"/>' for y in range(100, h, 100))
+    ex, ey = pts[-1]
+    return f"""<div class="hero-bg" aria-hidden="true">
+      <svg viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMax slice" focusable="false">
+        <defs>
+          <linearGradient id="hb-bar" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#2b7bff" stop-opacity="0"/><stop offset="1" stop-color="#22d3ee"/>
+          </linearGradient>
+          <linearGradient id="hb-line" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ffb020" stop-opacity=".2"/><stop offset="1" stop-color="#ff7a00"/>
+          </linearGradient>
+        </defs>
+        <g class="hb-grid" stroke="#ffffff" stroke-opacity=".05">{grid}</g>
+        <g class="hb-bars" fill="url(#hb-bar)">{''.join(bars)}</g>
+        <path class="hb-line" d="{d}" fill="none" stroke="url(#hb-line)" stroke-width="5" stroke-linecap="round"/>
+        <path class="hb-arrow" d="M{ex-22:.1f} {ey-4:.1f} L{ex+4:.1f} {ey-14:.1f} L{ex-2:.1f} {ey+12:.1f}" fill="none"
+              stroke="#ff7a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle class="hb-dot" cx="{ex:.1f}" cy="{ey:.1f}" r="9" fill="#ffd166"/>
+      </svg>
+    </div>"""
 
 
 def split_chars(text: str) -> str:
@@ -222,6 +231,12 @@ def render() -> str:
 <main id="main" tabindex="-1">
   <section class="hero" aria-labelledby="hero-h">
     <div class="hero-glow" aria-hidden="true"></div>
+    {hero_bg()}
+    <button class="bg-toggle" type="button" aria-label="Pause background animation">
+      <svg class="i-pause" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+      <svg class="i-play" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
+      <span class="bg-toggle-text">Pause</span>
+    </button>
     <div class="wrap hero-grid">
       <div class="hero-text">
       <p class="status"><span class="dot" aria-hidden="true"></span>Available to join immediately · {e(s['location'])}</p>
@@ -246,7 +261,6 @@ def render() -> str:
           <img src="william-lopez.jpg" width="640" height="640" fetchpriority="high"
                alt="William Lopez smiling with arms crossed, in a green shirt, in an IT office with server racks and monitors">
         </picture>
-        {HERO_CHART}
       </div>
     </div>
   </section>
