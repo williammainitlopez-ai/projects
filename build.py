@@ -130,6 +130,8 @@ def render() -> str:
 <meta property="og:description" content="{e(s['tagline'])}">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://williammainitlopez-ai.github.io/projects/william-lopez.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 <script>
   // Turn on animations only when the visitor hasn't asked for reduced motion.
@@ -141,7 +143,7 @@ def render() -> str:
 <a class="skip" href="#main">Skip to main content</a>
 <header class="nav">
   <div class="wrap nav-inner">
-    <a class="logo" href="#main"><span aria-hidden="true">WL</span><span class="sr-only">William Lopez, back to top</span></a>
+    <a class="logo" href="#main"><img src="logo-mark.png" width="94" height="48" alt="William Lopez logo"><span class="sr-only">, back to top</span></a>
     <nav aria-label="Main">
       <a href="#web-works">Web works</a>
       <a href="#seo-works">SEO works</a>
@@ -201,7 +203,10 @@ def render() -> str:
     </div>
   </section>
 </main>
-<footer><div class="wrap">© {date.today().year} {e(s['name'])} · Built with Python</div></footer>
+<footer><div class="wrap">
+  <img class="footer-logo" src="logo-full.png" width="220" height="156" alt="William Lopez logo: Web, SEO, IT" loading="lazy">
+  <p>© {date.today().year} {e(s['name'])} · Built with Python</p>
+</div></footer>
 <script>
   (function () {{
     var items = document.querySelectorAll(".reveal");
