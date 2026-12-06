@@ -52,7 +52,7 @@ SKILLS = {
 }
 
 # Projects delivered (folder counts from William's project archives + 50 older projects each).
-PROJECTS_DELIVERED = {"web": 59 + 50, "seo": 114 + 50}
+PROJECTS_DELIVERED = {"web": 59 + 68 + 50, "seo": 114 + 50}  # web incl. 68 Envero Media folders
 
 # Shown at the top of both work sections.
 NDA_NOTE = (
