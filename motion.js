@@ -22,6 +22,8 @@
     ScrollTrigger.getAll().forEach(function (t) { t.kill(); });
     gsap.globalTimeline.clear();
     gsap.set(".reveal, .hero-text > *, .hero-photo, .ch, .count, .work, .hero-bg *", { clearProps: "all" });
+    var wp = document.querySelector(".hb-wipe");
+    if (wp) wp.setAttribute("width", "1200");
     root.classList.remove("anim");
   }
   if (rm.addEventListener) rm.addEventListener("change", function (e) { if (e.matches) killAll(); });
@@ -61,30 +63,34 @@
   var bg = document.querySelector(".hero-bg");
   var toggle = document.querySelector(".bg-toggle");
   if (bg) {
-    var bars = bg.querySelectorAll(".hb-bars rect");
-    var line = bg.querySelector(".hb-line");
-    var arrow = bg.querySelector(".hb-arrow");
-    var dot = bg.querySelector(".hb-dot");
-    var len = line.getTotalLength();
-    var prog = { p: 0 };
-    function placeDot() {
-      var pt = line.getPointAtLength(prog.p * len);
-      dot.setAttribute("cx", pt.x); dot.setAttribute("cy", pt.y);
+    var svg = bg.querySelector("svg");
+    var data = JSON.parse(svg.getAttribute("data-points"));
+    var wipe = bg.querySelector(".hb-wipe");
+    var heads = {
+      blue: bg.querySelector(".hb-blue .hb-head"),
+      orange: bg.querySelector(".hb-orange .hb-head")
+    };
+    var lines = bg.querySelectorAll(".hb-series");
+    var state = { x: 0 };
+    function yAt(arr, x) {
+      var f = x / data.w * (data.n - 1), i = Math.min(Math.floor(f), data.n - 2), t = f - i;
+      return arr[i] + (arr[i + 1] - arr[i]) * t;
     }
-    var loop = gsap.timeline({ repeat: -1, repeatDelay: .6, paused: true, defaults: { ease: "power2.inOut" } });
+    function draw() {
+      wipe.setAttribute("width", state.x);
+      ["blue", "orange"].forEach(function (k) {
+        heads[k].setAttribute("cx", state.x);
+        heads[k].setAttribute("cy", yAt(data[k], Math.min(state.x, data.w - .01)));
+      });
+    }
+    /* Lines draw left to right, hold, fade, and start again. */
+    var loop = gsap.timeline({ repeat: -1, repeatDelay: .4, paused: true });
     loop
-      .set(line, { strokeDasharray: len, strokeDashoffset: len })
-      .set([arrow, dot], { opacity: 0 })
-      .set(prog, { p: 0, onComplete: placeDot })
-      .fromTo(bars, { scaleY: .08 }, { scaleY: 1, duration: 1.4, ease: "power3.out", stagger: .07 })
-      .to(line, { strokeDashoffset: 0, duration: 2.4 }, "-=1.2")
-      .to(dot, { opacity: 1, duration: .2 }, "<")
-      .to(prog, { p: 1, duration: 2.4, onUpdate: placeDot }, "<")
-      .to(arrow, { opacity: 1, duration: .3, ease: "back.out(3)" }, "-=.2")
-      .to({}, { duration: 2 })
-      .to(bars, { scaleY: .08, duration: .9, ease: "power2.in", stagger: { each: .04, from: "end" } })
-      .to([line, arrow, dot], { opacity: 0, duration: .6 }, "<")
-      .set(line, { opacity: 1 });
+      .set(lines, { opacity: 1 })
+      .set(state, { x: 0, onComplete: draw })
+      .to(state, { x: data.w, duration: 6, ease: "power1.inOut", onUpdate: draw })
+      .to({}, { duration: 2.5 })
+      .to(lines, { opacity: 0, duration: .8, ease: "power2.in" });
 
     var userPaused = false, onScreen = true;
     function sync() {

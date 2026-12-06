@@ -39,41 +39,56 @@ def initials(name: str) -> str:
     return "".join(w[0] for w in words[:2]).upper()
 
 
+def _series(seed: int, n: int, start: float, end: float, wobble: float) -> list[float]:
+    """Deterministic jagged upward series (0..1), like a real-world line chart. Purely decorative."""
+    import random
+    rnd = random.Random(seed)
+    vals, v = [], start
+    for i in range(n):
+        target = start + (end - start) * (i / (n - 1)) ** 1.3
+        v += (target - v) * 0.35 + rnd.uniform(-wobble, wobble)
+        if i in (n // 3, n // 3 + 1):  # a sharp jump, like the reference chart
+            v += wobble * 2.2
+        vals.append(min(max(v, 0.04), 0.96))
+    return vals
+
+
 def hero_bg() -> str:
-    """Decorative growth chart drawn behind the hero (aria-hidden). Animated by motion.js."""
-    w, h, n = 1200, 600, 16
-    gap = w / n
-    bw = gap * 0.46
-    heights = [0.16, 0.22, 0.2, 0.3, 0.28, 0.36, 0.42, 0.4, 0.5, 0.56, 0.54, 0.64, 0.7, 0.76, 0.84, 0.92]
-    bars, pts = [], []
-    for i, f in enumerate(heights):
-        x = gap * i + (gap - bw) / 2
-        bh = f * h * 0.78
-        y = h - bh
-        bars.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="6"/>')
-        pts.append((x + bw / 2, y - 26))
-    d = f"M{pts[0][0]:.1f} {pts[0][1]:.1f}"
-    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-        mx = (x0 + x1) / 2
-        d += f" C{mx:.1f} {y0:.1f}, {mx:.1f} {y1:.1f}, {x1:.1f} {y1:.1f}"
-    grid = "".join(f'<line x1="0" y1="{y}" x2="{w}" y2="{y}"/>' for y in range(100, h, 100))
-    ex, ey = pts[-1]
+    """Decorative two-line growth chart drawn behind the hero (aria-hidden). Animated by motion.js."""
+    import json
+    w, h, n = 1200, 600, 72
+    top, bottom = 70, 560
+    gap_from, gap_to = 16, 27  # dotted stretch, like missing data in the reference
+    series = {
+        "blue": _series(7, n, 0.14, 0.86, 0.035),
+        "orange": _series(11, n, 0.08, 0.74, 0.03),
+    }
+    xs = [w * i / (n - 1) for i in range(n)]
+
+    def y(v: float) -> float:
+        return bottom - v * (bottom - top)
+
+    def path(vals, a, b, straight=False):
+        idx = [a, b] if straight else range(a, b + 1)
+        return "M" + " L".join(f"{xs[i]:.1f} {y(vals[i]):.1f}" for i in idx)
+
+    lines, data = [], {}
+    for name, vals in series.items():
+        lines.append(
+            f'<g class="hb-series hb-{name}">'
+            f'<path d="{path(vals, 0, gap_from)}"/>'
+            f'<path class="hb-dotted" d="{path(vals, gap_from, gap_to, straight=True)}"/>'
+            f'<path d="{path(vals, gap_to, n - 1)}"/>'
+            f'<circle class="hb-head" r="7" cx="{xs[-1]:.1f}" cy="{y(vals[-1]):.1f}"/></g>'
+        )
+        data[name] = [round(y(v), 1) for v in vals]
+    grid = "".join(f'<line x1="0" y1="{gy}" x2="{w}" y2="{gy}"/>' for gy in range(top, bottom + 1, 98))
+    pts = e(json.dumps({"w": w, "n": n, **data}, separators=(",", ":")))
     return f"""<div class="hero-bg" aria-hidden="true">
-      <svg viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMax slice" focusable="false">
-        <defs>
-          <linearGradient id="hb-bar" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0" stop-color="#2b7bff" stop-opacity="0"/><stop offset="1" stop-color="#22d3ee"/>
-          </linearGradient>
-          <linearGradient id="hb-line" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#ffb020" stop-opacity=".2"/><stop offset="1" stop-color="#ff7a00"/>
-          </linearGradient>
-        </defs>
-        <g class="hb-grid" stroke="#ffffff" stroke-opacity=".05">{grid}</g>
-        <g class="hb-bars" fill="url(#hb-bar)">{''.join(bars)}</g>
-        <path class="hb-line" d="{d}" fill="none" stroke="url(#hb-line)" stroke-width="5" stroke-linecap="round"/>
-        <path class="hb-arrow" d="M{ex-22:.1f} {ey-4:.1f} L{ex+4:.1f} {ey-14:.1f} L{ex-2:.1f} {ey+12:.1f}" fill="none"
-              stroke="#ff7a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle class="hb-dot" cx="{ex:.1f}" cy="{ey:.1f}" r="9" fill="#ffd166"/>
+      <svg viewBox="0 0 {w} {h}" preserveAspectRatio="none" focusable="false" data-points="{pts}">
+        <defs><clipPath id="hb-clip"><rect class="hb-wipe" x="0" y="0" width="{w}" height="{h}"/></clipPath></defs>
+        <g class="hb-grid">{grid}</g>
+        <g class="hb-lines" clip-path="url(#hb-clip)">{''.join(lines)}</g>
       </svg>
     </div>"""
 
