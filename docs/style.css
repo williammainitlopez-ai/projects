@@ -271,3 +271,26 @@ section h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); letter-spacing: -.02em; }
   .hero-bg svg { height: 45%; top: 0; bottom: auto; }
   .anim .bg-toggle { right: 16px; bottom: 16px; }
 }
+
+/* ---------- Social media video edits ---------- */
+/* 4 columns: a vertical (9:16) card spans 1, a wide (16:9) card spans 3, so both videos are the same height. */
+.video-grid { display: grid; gap: 20px; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: row dense; }
+.video-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.video-card.wide { grid-column: span 3; }
+@media (max-width: 900px) { .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .video-card.wide { grid-column: span 2; } }
+@media (max-width: 520px) { .video-grid { grid-template-columns: minmax(0, 1fr); } .video-card.wide { grid-column: auto; } }
+.v-media { position: relative; aspect-ratio: 9 / 16; background: linear-gradient(160deg, #1d2a57, #142041 60%, #2a1f3d);
+  display: grid; place-items: center; overflow: hidden; color: #ffb86b; }
+.wide .v-media { aspect-ratio: 16 / 9; }
+.v-media video, .v-media iframe, .v-facade, .v-facade img { position: absolute; inset: 0; width: 100%; height: 100%;
+  border: 0; display: block; }
+.v-media video { object-fit: cover; background: #000; }
+.v-facade { display: grid; place-items: center; color: #ffb86b; }
+.v-facade img { object-fit: cover; }
+.v-play { position: relative; transition: transform .2s; filter: drop-shadow(0 6px 18px rgba(0,0,0,.5)); }
+.v-facade:hover .v-play { transform: scale(1.08); }
+.v-facade:focus-visible { outline: 3px solid #ffd166; outline-offset: -3px; }
+.video-card:hover { border-color: #ffb86b; }
+.tag.video { background: rgba(255,184,107,.14); color: #ffb86b; }
+.placeholder .v-media { border-bottom: 1px dashed var(--line); }
+.placeholder .v-play { opacity: .55; }

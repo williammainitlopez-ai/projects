@@ -84,6 +84,27 @@ SEO_WORKS = [
     {"url": "https://www.itekcomputersolutions.co.uk/", "name": "iTek Computer Solutions", "blurb": "SEO for IT services"},
 ]
 
+# "Social media video posting edits": short video trailers.
+# Each entry uses ONE of these sources:
+#   "file":  an MP4 in docs/videos/ (keep each under ~20 MB; GitHub rejects files over 100 MB).
+#            Optional "poster": a JPG/WebP in docs/videos/ shown before play.
+#   "embed": a YouTube (incl. Shorts) or Vimeo link, for longer videos.
+# "format" is "vertical" (9:16, Reels/TikTok/Shorts, the default) or "wide" (16:9).
+# While the list is empty, the section shows "coming soon" placeholder cards.
+VIDEO_EDITS_LEAD = "Short video trailers I edited for social media posts, in vertical (9:16) and cinematic (16:9) formats."
+VIDEO_EDITS = [
+    {"title": "Ako Ang Bagyo", "platform": "Music trailer", "blurb": "56-second vertical edit for social media.",
+     "file": "ako-ang-bagyo-trailer.mp4", "poster": "ako-ang-bagyo-trailer.jpg"},
+    {"title": "DILAW", "platform": "Cinematic trailer", "format": "wide",
+     "blurb": "Official trailer: a one-minute cinematic edit with story captions.",
+     "file": "dilaw-trailer.mp4", "poster": "dilaw-trailer.jpg"},
+    {"title": "The Family He Dreamed Of", "platform": "Cinematic trailer", "format": "wide",
+     "blurb": "83-second cinematic trailer with story captions.",
+     "file": "the-family-he-dreamed-of-trailer.mp4", "poster": "the-family-he-dreamed-of-trailer.jpg"},
+    {"title": "Finally", "platform": "Vertical trailer", "blurb": "One-minute vertical edit for social media.",
+     "file": "finally-trailer.mp4", "poster": "finally-trailer.jpg"},
+]
+
 PROJECTS = [
     ("Paid-course & membership platform", "Webflow, Outseta and Stripe: subscriptions, gated courses, member dashboards and course bundles."),
     ("Shopify e-commerce store", "Built and maintained the store alongside the client's WordPress sites."),

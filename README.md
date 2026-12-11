@@ -10,6 +10,13 @@ A static portfolio site generated with Python (standard library only).
 
 To offer a CV download, put `William_Lopez_CV.pdf` in an `assets/` folder and rebuild.
 
+## Social media video edits
+
+Add trailers to `VIDEO_EDITS` in `content.py`. Short clips: put the MP4 (and an optional poster
+image) in `docs/videos/` and set `"file"`. Keep each MP4 small (about 20 MB or less, H.264,
+`-movflags +faststart`); GitHub rejects files over 100 MB and the build warns above 50 MB.
+Longer videos: upload to YouTube or Vimeo and set `"embed"` to the link. Players load only on click.
+
 ## Publish on GitHub Pages
 
 Push this folder to the repository, then in the repo go to
