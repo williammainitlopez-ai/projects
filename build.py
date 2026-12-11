@@ -16,13 +16,15 @@ import sys
 from datetime import date
 from html import escape
 from pathlib import Path
-from urllib.parse import quote, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 import content as c
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "docs"
 ASSETS = ROOT / "assets"
+VIDEOS = OUT / "videos"  # videos live only here (not copied) so the repo stores each file once
+VIDEO_WARN_MB = 50  # GitHub warns at 50 MB and rejects files over 100 MB
 
 
 def e(text: str) -> str:
@@ -128,6 +130,81 @@ def work_card(site: dict, kind: str, i: int = 0) -> str:
             <span class="sr-only">Visit {e(site['name'])}: </span>{e(domain(url))}<span class="sr-only"> (opens in a new tab)</span><span aria-hidden="true"> &#8599;</span></a>
         </div>
       </article>"""
+
+
+PLAY_ICON = ('<svg class="v-play" aria-hidden="true" focusable="false" viewBox="0 0 64 64" width="64" height="64">'
+             '<circle cx="32" cy="32" r="31" fill="rgba(11,16,32,.72)" stroke="currentColor" stroke-width="2"/>'
+             '<path fill="currentColor" d="M26 20v24l19-12z"/></svg>')
+
+
+def embed_info(url: str) -> tuple[str, str, str]:
+    """(provider, embed URL, thumbnail URL or '') for a YouTube or Vimeo link."""
+    u = urlparse(url)
+    host = u.netloc.lower().removeprefix("www.").removeprefix("m.")
+    parts = [p for p in u.path.split("/") if p]
+    if host == "youtu.be" and parts:
+        vid = parts[0]
+    elif host.endswith("youtube.com"):
+        if parts and parts[0] in ("shorts", "embed", "live") and len(parts) > 1:
+            vid = parts[1]
+        else:
+            vid = parse_qs(u.query).get("v", [""])[0]
+    elif host.endswith("vimeo.com"):
+        vid = next((p for p in reversed(parts) if p.isdigit()), "")
+        if not vid:
+            raise SystemExit(f"Can't read a Vimeo video id from {url}")
+        return "Vimeo", f"https://player.vimeo.com/video/{vid}?autoplay=1&dnt=1", ""
+    else:
+        raise SystemExit(f"Video embeds support YouTube and Vimeo links only: {url}")
+    if not vid:
+        raise SystemExit(f"Can't read a YouTube video id from {url}")
+    return ("YouTube", f"https://www.youtube-nocookie.com/embed/{vid}?autoplay=1&rel=0&playsinline=1",
+            f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg")
+
+
+def video_card(v: dict, i: int = 0) -> str:
+    shape = "wide" if v.get("format") == "wide" else "vertical"
+    title = v["title"]
+    if v.get("file"):
+        if not (VIDEOS / v["file"]).exists():
+            raise SystemExit(f"Video file not found: docs/videos/{v['file']}")
+        poster = f' poster="videos/{e(v["poster"])}"' if v.get("poster") else ""
+        media = (f'<video controls playsinline preload="none"{poster} aria-label="{e(title)}">'
+                 f'<source src="videos/{e(v["file"])}" type="video/mp4">'
+                 f'<a href="videos/{e(v["file"])}">Download {e(title)}</a></video>')
+    elif v.get("embed"):
+        provider, src, thumb = embed_info(v["embed"])
+        if v.get("poster"):
+            thumb = f'videos/{v["poster"]}'
+        img = f'<img src="{e(thumb)}" alt="" loading="lazy" onerror="this.remove()">' if thumb else ""
+        media = (f'<a class="v-facade" href="{e(v["embed"])}" target="_blank" rel="noopener" '
+                 f'data-embed="{e(src)}" data-title="{e(title)}">{img}{PLAY_ICON}'
+                 f'<span class="sr-only">Play {e(title)} ({e(provider)} video)</span></a>')
+    else:
+        raise SystemExit(f'Video "{title}" needs a "file" or an "embed" link')
+    platform = f'<p class="tag video">{e(v.get("platform") or "Video edit")}</p>'
+    blurb = f'<p>{e(v["blurb"])}</p>' if v.get("blurb") else ""
+    return f"""
+      <article class="card video-card {shape} reveal" style="--i:{i}">
+        <div class="v-media">{media}</div>
+        <div class="card-body">{platform}<h3>{e(title)}</h3>{blurb}</div>
+      </article>"""
+
+
+def video_placeholder(i: int) -> str:
+    return f"""
+      <article class="card video-card vertical placeholder reveal" style="--i:{i}">
+        <div class="v-media" aria-hidden="true">{PLAY_ICON}</div>
+        <div class="card-body"><p class="tag video">Social media</p><h3>Video trailer coming soon</h3>
+        <p>New edits are being added.</p></div>
+      </article>"""
+
+
+def video_section() -> str:
+    cards = "".join(video_card(v, i % 4) for i, v in enumerate(c.VIDEO_EDITS))
+    if not cards:
+        cards = "".join(video_placeholder(i) for i in range(4))
+    return f'<div class="video-grid">{cards}</div>'
 
 
 _SECTION_NO = [0]
@@ -237,6 +314,7 @@ def render() -> str:
       <a href="#about">About</a>
       <a href="#web-works">Web works</a>
       <a href="#seo-works">SEO works</a>
+      <a href="#video-edits">Video edits</a>
       <a href="#experience">Experience</a>
       <a class="nav-cta" href="#contact">Contact</a>
     </nav>
@@ -284,6 +362,7 @@ def render() -> str:
          "WordPress, Shopify and Webflow builds: themes, stores, memberships and integrations.")}
 {section("seo-works", "SEO works", f'{nda_seo}<div class="grid three">{seo}</div>',
          "Technical audits, on-page optimization, site architecture and GA4 / Tag Manager tracking.")}
+{section("video-edits", "Social media video posting edits", video_section(), c.VIDEO_EDITS_LEAD)}
 {section("projects", "Selected projects", f'<div class="grid two">{projects}</div>')}
 {section("skills", "Skills", f'<div class="grid three">{skills}</div>')}
 {section("experience", "Experience", f'<ol class="timeline">{jobs}</ol><h3 class="sub">Education</h3><ul class="edu">{edu}</ul>')}
@@ -309,6 +388,7 @@ def render() -> str:
 <script src="ScrollTrigger.min.js" defer></script>
 <script src="motion.js" defer></script>
 <script src="ui.js" defer></script>
+<script src="video.js" defer></script>
 </body>
 </html>
 """
@@ -320,9 +400,17 @@ def build() -> None:
     shutil.copyfile(ROOT / "style.css", OUT / "style.css")
     shutil.copyfile(ROOT / "motion.js", OUT / "motion.js")
     shutil.copyfile(ROOT / "ui.js", OUT / "ui.js")
+    shutil.copyfile(ROOT / "video.js", OUT / "video.js")
     (OUT / ".nojekyll").write_text("")
     for f in ASSETS.glob("*") if ASSETS.exists() else []:
-        shutil.copyfile(f, OUT / f.name)
+        if f.is_file():
+            shutil.copyfile(f, OUT / f.name)
+    if VIDEOS.is_dir():
+        for f in VIDEOS.iterdir():
+            mb = f.stat().st_size / 1_000_000
+            if mb > VIDEO_WARN_MB:
+                print(f"WARNING: docs/videos/{f.name} is {mb:.0f} MB. Compress it, or host it on "
+                      "YouTube/Vimeo and use an embed link (GitHub rejects files over 100 MB).")
     print(f"Built {OUT / 'index.html'}")
 
 

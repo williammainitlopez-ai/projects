@@ -84,6 +84,21 @@ SEO_WORKS = [
     {"url": "https://www.itekcomputersolutions.co.uk/", "name": "iTek Computer Solutions", "blurb": "SEO for IT services"},
 ]
 
+# "Social media video posting edits": short video trailers.
+# Each entry uses ONE of these sources:
+#   "file":  an MP4 in docs/videos/ (keep each under ~20 MB; GitHub rejects files over 100 MB).
+#            Optional "poster": a JPG/WebP in docs/videos/ shown before play.
+#   "embed": a YouTube (incl. Shorts) or Vimeo link, for longer videos.
+# "format" is "vertical" (9:16, Reels/TikTok/Shorts, the default) or "wide" (16:9).
+# While the list is empty, the section shows "coming soon" placeholder cards.
+VIDEO_EDITS_LEAD = "Short trailers and promo edits made for Instagram Reels, TikTok, YouTube Shorts and Facebook."
+VIDEO_EDITS = [
+    # {"title": "Product launch trailer", "platform": "Instagram Reels", "blurb": "15s teaser edit",
+    #  "file": "launch-trailer.mp4", "poster": "launch-trailer.jpg"},
+    # {"title": "Event recap", "platform": "YouTube Shorts", "blurb": "30s highlight reel",
+    #  "embed": "https://youtube.com/shorts/VIDEO_ID"},
+]
+
 PROJECTS = [
     ("Paid-course & membership platform", "Webflow, Outseta and Stripe: subscriptions, gated courses, member dashboards and course bundles."),
     ("Shopify e-commerce store", "Built and maintained the store alongside the client's WordPress sites."),
