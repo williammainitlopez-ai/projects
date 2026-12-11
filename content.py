@@ -91,12 +91,18 @@ SEO_WORKS = [
 #   "embed": a YouTube (incl. Shorts) or Vimeo link, for longer videos.
 # "format" is "vertical" (9:16, Reels/TikTok/Shorts, the default) or "wide" (16:9).
 # While the list is empty, the section shows "coming soon" placeholder cards.
-VIDEO_EDITS_LEAD = "Short trailers and promo edits made for Instagram Reels, TikTok, YouTube Shorts and Facebook."
+VIDEO_EDITS_LEAD = "Short video trailers I edited for social media posts, in vertical (9:16) and cinematic (16:9) formats."
 VIDEO_EDITS = [
-    # {"title": "Product launch trailer", "platform": "Instagram Reels", "blurb": "15s teaser edit",
-    #  "file": "launch-trailer.mp4", "poster": "launch-trailer.jpg"},
-    # {"title": "Event recap", "platform": "YouTube Shorts", "blurb": "30s highlight reel",
-    #  "embed": "https://youtube.com/shorts/VIDEO_ID"},
+    {"title": "Ako Ang Bagyo", "platform": "Music trailer", "blurb": "56-second vertical edit for social media.",
+     "file": "ako-ang-bagyo-trailer.mp4", "poster": "ako-ang-bagyo-trailer.jpg"},
+    {"title": "DILAW", "platform": "Cinematic trailer", "format": "wide",
+     "blurb": "Official trailer: a one-minute cinematic edit with story captions.",
+     "file": "dilaw-trailer.mp4", "poster": "dilaw-trailer.jpg"},
+    {"title": "The Family He Dreamed Of", "platform": "Cinematic trailer", "format": "wide",
+     "blurb": "83-second cinematic trailer with story captions.",
+     "file": "the-family-he-dreamed-of-trailer.mp4", "poster": "the-family-he-dreamed-of-trailer.jpg"},
+    {"title": "Finally", "platform": "Vertical trailer", "blurb": "One-minute vertical edit for social media.",
+     "file": "finally-trailer.mp4", "poster": "finally-trailer.jpg"},
 ]
 
 PROJECTS = [
