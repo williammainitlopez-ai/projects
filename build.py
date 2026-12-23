@@ -207,6 +207,62 @@ def video_section() -> str:
     return f'<div class="video-grid">{cards}</div>'
 
 
+APP_COLORS = ("sun", "coral", "mint", "sky")
+
+
+def app_thumb(color: str, desktop: str = "", phone: str = "") -> str:
+    """The app on a computer and a phone, over a bright backdrop. Decorative: the card text names the app.
+
+    Without screenshots, the screens show a blank page outline.
+    """
+    def screen(shot: str) -> str:
+        if not shot:
+            return '<span class="app-blank"><i></i><i></i><i></i></span>'
+        if not (ASSETS / shot).exists():
+            raise SystemExit(f"App screenshot not found: assets/{shot}")
+        return f'<img src="{e(shot)}" alt="" loading="lazy">'
+
+    return (f'<div class="app-stage {color}" aria-hidden="true">'
+            f'<div class="app-window"><div class="app-bar"><i></i><i></i><i></i></div>'
+            f'<div class="app-screen">{screen(desktop)}</div></div>'
+            f'<div class="app-phone"><div class="app-screen">{screen(phone)}</div></div></div>')
+
+
+def app_card(a: dict, i: int = 0) -> str:
+    color = a.get("color", APP_COLORS[i % len(APP_COLORS)])
+    if color not in APP_COLORS:
+        raise SystemExit(f'App "{a["name"]}": color must be one of {", ".join(APP_COLORS)}')
+    return f"""
+      <article class="card work app-card reveal" style="--i:{i}">
+        {app_thumb(color, a.get("desktop", ""), a.get("phone", ""))}
+        <div class="card-body">
+          <p class="tag app">{e(a.get("status", "In progress"))}</p>
+          <h3>{e(a["name"])}</h3>
+          <p>{e(a["blurb"])}</p>
+          <a class="domain stretched" href="{e(a["url"])}" target="_blank" rel="noopener">Try the demo<span class="sr-only"> of {e(a["name"])} (opens in a new tab)</span><span aria-hidden="true"> &#8599;</span></a>
+        </div>
+      </article>"""
+
+
+def app_placeholder(i: int) -> str:
+    return f"""
+      <article class="card app-card reveal" style="--i:{i}">
+        {app_thumb(APP_COLORS[i % len(APP_COLORS)])}
+        <div class="card-body">
+          <p class="tag app">In progress</p>
+          <h3>App demo coming soon</h3>
+          <p>The name, description and link will go here.</p>
+        </div>
+      </article>"""
+
+
+def app_section() -> str:
+    cards = "".join(app_card(a, i) for i, a in enumerate(c.APP_DEMOS))
+    if not cards:
+        cards = "".join(app_placeholder(i) for i in range(2))
+    return f'<div class="app-grid">{cards}</div>'
+
+
 _SECTION_NO = [0]
 
 
@@ -313,6 +369,7 @@ def render() -> str:
     <nav id="site-menu" aria-label="Main">
       <a href="#about">About</a>
       <a href="#web-works">Web works</a>
+      <a href="#apps">{e(c.APPS_MENU)}</a>
       <a href="#seo-works">SEO works</a>
       <a href="#video-edits">Video edits</a>
       <a href="#experience">Experience</a>
@@ -360,6 +417,7 @@ def render() -> str:
 {section("about", "What I bring", f'<div class="grid four">{offer}</div>', c.SUMMARY)}
 {section("web-works", "Web development works", f'{nda_web}<div class="grid three">{web}</div>',
          "WordPress, Shopify and Webflow builds: themes, stores, memberships and integrations.")}
+{section("apps", c.APPS_TITLE, app_section(), c.APPS_LEAD)}
 {section("seo-works", "SEO works", f'{nda_seo}<div class="grid three">{seo}</div>',
          "Technical audits, on-page optimization, site architecture and GA4 / Tag Manager tracking.")}
 {section("video-edits", "Social media video posting edits", video_section(), c.VIDEO_EDITS_LEAD)}

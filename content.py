@@ -74,6 +74,21 @@ WEB_WORKS = [
     {"url": "https://www.erm-asia.com/", "name": "ERM Asia", "blurb": "Corporate website"},
 ]
 
+# Apps William is building. Rename the section or its menu link here.
+APPS_TITLE = "Everyday Apps"
+APPS_MENU = "Apps"
+APPS_LEAD = (
+    "Useful apps for daily life that I'm building right now. "
+    "They're still in progress, so expect them to change."
+)
+# Each entry: "name", "url" and "blurb", plus:
+#   "desktop": screenshot in assets/, 16:10 (e.g. 1280x800), shown in the browser window
+#   "phone":   screenshot in assets/, 9:19 (e.g. 390x823), shown in the phone
+#   "color":   thumbnail backdrop: "sun", "coral", "mint" or "sky"
+#   "status":  optional, defaults to "In progress"
+# While the list is empty, the section shows two "coming soon" placeholder cards.
+APP_DEMOS = []
+
 SEO_WORKS = [
     {"url": "https://www.amco-group.co.uk/", "name": "AMCO Group", "blurb": "SEO for UK engineering group"},
     {"url": "https://inkwellyearbooks.com/", "name": "Inkwell Yearbooks", "blurb": "SEO for yearbook publisher"},

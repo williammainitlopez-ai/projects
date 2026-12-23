@@ -10,6 +10,11 @@ A static portfolio site generated with Python (standard library only).
 
 To offer a CV download, put `William_Lopez_CV.pdf` in an `assets/` folder and rebuild.
 
+## App demos
+
+Add apps to `APP_DEMOS` in `content.py`, with screenshots in `assets/`. Rename the section or its
+menu link with `APPS_TITLE` and `APPS_MENU`. Placeholder cards show while the list is empty.
+
 ## Social media video edits
 
 Add trailers to `VIDEO_EDITS` in `content.py`. Short clips: put the MP4 (and an optional poster
