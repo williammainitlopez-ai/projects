@@ -216,7 +216,7 @@ section h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); letter-spacing: -.02em; }
 .menu-btn { display: none; }
 
 /* Mobile menu (only when JavaScript is available; otherwise links simply wrap) */
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .js .menu-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 14px;
     background: transparent; color: var(--text); border: 1px solid var(--line); border-radius: 999px;
     font: inherit; font-size: .95rem; cursor: pointer; }
@@ -294,3 +294,35 @@ section h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); letter-spacing: -.02em; }
 .tag.video { background: rgba(255,184,107,.14); color: #ffb86b; }
 .placeholder .v-media { border-bottom: 1px dashed var(--line); }
 .placeholder .v-play { opacity: .55; }
+
+/* ---------- App demos ---------- */
+/* Each thumbnail shows the app on a computer and a phone, over its own bright backdrop. */
+.app-grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); }
+.app-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.app-card h3 { font-size: 1.35rem; }
+.tag.app { background: rgba(255,209,102,.14); color: #ffd166; }
+.app-stage { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--stage); }
+.app-stage.sun { --stage: #ffc53d; }
+.app-stage.coral { --stage: #ff7d6b; }
+.app-stage.mint { --stage: #4fd1a5; }
+.app-stage.sky { --stage: #62b6ff; }
+.app-window { position: absolute; left: 7%; top: 13%; width: 76%; border-radius: 10px; overflow: hidden;
+  background: #0b1020; box-shadow: 0 18px 40px rgba(11,16,32,.35); }
+.app-bar { display: flex; gap: 5px; padding: 8px 10px; }
+.app-bar i { width: 7px; height: 7px; border-radius: 50%; background: #5a6796; }
+.app-window .app-screen { aspect-ratio: 16 / 10; }
+.app-phone { position: absolute; right: 7%; bottom: -8%; width: 23%; padding: 5px; border-radius: 18px;
+  background: #0b1020; box-shadow: 0 18px 40px rgba(11,16,32,.45); }
+.app-phone .app-screen { aspect-ratio: 9 / 19; border-radius: 13px; }
+.app-screen { overflow: hidden; background: #f4f6fc; }
+.app-screen img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.app-blank { display: grid; gap: 8%; padding: 12% 10%; height: 100%; align-content: start; }
+.app-blank i { display: block; height: 14px; border-radius: 4px; background: #d3daee; }
+.app-blank i:first-child { width: 45%; background: var(--stage); }
+.app-blank i:last-child { height: 70px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-phone { transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+  .app-card.work:hover .app-phone, .app-card.work:focus-within .app-phone { transform: translateY(-9%); }
+  .app-card.work:hover .app-screen img { transform: none; }
+}

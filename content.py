@@ -74,6 +74,29 @@ WEB_WORKS = [
     {"url": "https://www.erm-asia.com/", "name": "ERM Asia", "blurb": "Corporate website"},
 ]
 
+# Apps William is building. Rename the section or its menu link here.
+APPS_TITLE = "Everyday Apps"
+APPS_MENU = "Apps"
+APPS_LEAD = (
+    "Apps I'm building to make everyday work easier. "
+    "They're still in progress and use sample data, so feel free to click around."
+)
+# Each entry: "name", "url" and "blurb", plus:
+#   "desktop": screenshot in assets/, 16:10 (e.g. 1280x800), shown in the browser window
+#   "phone":   screenshot in assets/, 9:19 (e.g. 390x823), shown in the phone
+#   "color":   thumbnail backdrop: "sun", "coral", "mint" or "sky"
+#   "status":  optional, defaults to "In progress"
+# While the list is empty, the section shows two "coming soon" placeholder cards.
+APP_DEMOS = [
+    {"name": "Fleet Command", "url": "https://williammainitlopez-ai.github.io/fleet-command-demo/",
+     "blurb": "Vehicles, drivers, trips and maintenance for a transport team, on one dashboard.",
+     "desktop": "app-fleet-command-desktop.webp", "phone": "app-fleet-command-phone.webp", "color": "sun"},
+    # Links to the dashboard: on 2026-12-23 the /assistant/ page still said "This page isn't built yet".
+    {"name": "AdminFlow AI", "url": "https://williammainitlopez-ai.github.io/adminflow-ai/",
+     "blurb": "The day's schedule, emails, tasks and documents for an office team, on one dashboard.",
+     "desktop": "app-adminflow-ai-desktop.webp", "phone": "app-adminflow-ai-phone.webp", "color": "coral"},
+]
+
 SEO_WORKS = [
     {"url": "https://www.amco-group.co.uk/", "name": "AMCO Group", "blurb": "SEO for UK engineering group"},
     {"url": "https://inkwellyearbooks.com/", "name": "Inkwell Yearbooks", "blurb": "SEO for yearbook publisher"},
